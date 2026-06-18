@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Beginner Hangman Game</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; text-align: center; background: #f4f4f9; padding: 20px; }
+        .game-container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block; }
+        #hangman-visual { font-family: monospace; white-space: pre; font-size: 20px; margin: 20px; background: #eee; padding: 10px; }
+        #word-display { font-size: 32px; letter-spacing: 10px; margin: 20px; font-weight: bold; }
+        .keyboard { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; max-width: 500px; margin: 0 auto; }
+        button { padding: 10px; cursor: pointer; border: 1px solid #ccc; border-radius: 4px; background: white; }
+        button:disabled { background: #ddd; cursor: not-allowed; }
+        .message { margin: 20px; font-weight: bold; color: #d9534f; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Hangman Game</h1>
+        <div id="hangman-visual">
+  +---+
+  |   |
+      |
+      |
+      |
+      |
+=========</div>
+        <div id="word-display">_ _ _ _ _</div>
+        <div class="message" id="message">Lives: 6</div>
+        <div class="keyboard" id="keyboard"></div>
+        <br>
+        <button onclick="resetGame()" style="background: #5cb85c; color: white;">Restart Game</button>
+    </div>
+
+    <script>
+        const words = ["MANGO","PYTHON","JUSTICE","ELEPHANT","WATERMELON","GIRAFFE", "JAVASCRIPT", "ENGINEER","DOCTOR", "GITHUB","YOUTUBE", "CODE"];
+        const stages = [
+            `  +---+\n  |   |\n  O   |\n /|\\  |\n / \\  |\n      |\n=========`,
+            `  +---+\n  |   |\n  O   |\n /|\\  |\n /    |\n      |\n=========`,
+            `  +---+\n  |   |\n  O   |\n /|\\  |\n      |\n      |\n=========`,
+            `  +---+\n  |   |\n  O   |\n  |   |\n      |\n      |\n=========`,
+            `  +---+\n  |   |\n  O   |\n      |\n      |\n      |\n=========`,
+            `  +---+\n  |   |\n      |\n      |\n      |\n      |\n=========`,
+            `  +---+\n  |   \n      |\n      |\n      |\n      |\n=========`
+        ];
+
+        let selectedWord = "";
+        let guessedLetters = [];
+        let lives = 6;
+
+        function resetGame() {
+            selectedWord = words[Math.floor(Math.random() * words.length)];
+            guessedLetters = [];
+            lives = 6;
+            updateUI();
+            createKeyboard();
+        }
+
+        function updateUI() {
+            // Update Word Display
+            const display = selectedWord.split('').map(l => guessedLetters.includes(l) ? l : "_").join(" ");
+            document.getElementById("word-display").innerText = display;
+            
+            // Update Visual and Lives
+            document.getElementById("hangman-visual").innerText = stages[lives];
+            document.getElementById("message").innerText = `Lives: ${lives}`;
+
+            if (!display.includes("_")) {
+                document.getElementById("message").innerText = "🎉 YOU WIN!";
+                disableAllButtons();
+            } else if (lives === 0) {
+                document.getElementById("message").innerText = `GAME OVER! Word was: ${selectedWord}`;
+                disableAllButtons();
+            }
+        }
+
+        function createKeyboard() {
+            const kb = document.getElementById("keyboard");
+            kb.innerHTML = "";
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+                const btn = document.createElement("button");
+                btn.innerText = letter;
+                btn.onclick = () => handleGuess(letter, btn);
+                kb.appendChild(btn);
+            });
+        }
+
+        function handleGuess(letter, btn) {
+            btn.disabled = true;
+            if (selectedWord.includes(letter)) {
+                guessedLetters.push(letter);
+            } else {
+                lives--;
+            }
+            updateUI();
+        }
+
+        function disableAllButtons() {
+            const buttons = document.querySelectorAll(".keyboard button");
+            buttons.forEach(b => b.disabled = true);
+        }
+
+        resetGame();
+    </script>
+</body>
+</html>
